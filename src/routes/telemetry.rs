@@ -52,11 +52,11 @@ pub async fn post_telemetry(
         }
     };
 
-    / -----------------------------
+    // -----------------------------
     // Basic Risk Assessment (Modus A)
     // -----------------------------
-    let basic_risk = if payload.payload.contains_key("temperature") {
-        let temp = payload.payload["temperature"].as_f64().unwrap_or(0.0);
+    let basic_risk = if let Some(temp_val) = payload.payload.get("temperature") {
+        let temp = temp_val.as_f64().unwrap_or(0.0);
         if temp > 80.0 {
             "high"
         } else if temp > 50.0 {
@@ -96,11 +96,6 @@ pub async fn post_telemetry(
         final_risk
     );
 
-    //extend response
-    TelemetryResult::Success(Json(TelemetryResponse {
-        status: format!("received (risk: {})", final_risk),
-    }));
-
     // -----------------------------
     // DB Insert (unverändert)
     // -----------------------------
@@ -117,7 +112,7 @@ pub async fn post_telemetry(
         Ok(_) => {
             tracing::info!("Received telemetry: {:?}", payload);
             TelemetryResult::Success(Json(TelemetryResponse {
-                status: "received".to_string(),
+                status: format!("received (risk: {})", final_risk),
             }))
         }
         Err(e) => {
