@@ -1,7 +1,9 @@
+
 mod routes;
 mod models;
 mod db;
 
+mod ai;
 use axum::{routing::{get, post}, Router};
 use std::net::SocketAddr;
 use tracing_subscriber;
